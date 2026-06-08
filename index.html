@@ -1,201 +1,1062 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduROI Prototype</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            background-color: #0b0f19;
-            color: #f3f4f6;
-        }
-        .sidebar {
-            background-color: #111827;
-            border-right: 1px solid #1f2937;
-        }
-        .card {
-            background-color: #1f2937;
-            border: 1px solid #374151;
-            transition: transform 0.2s, border-color 0.2s;
-        }
-        .card:hover {
-            transform: translateY(-2px);
-            border-color: #4f46e5;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lecturely</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #fafafa;
+      --surface:   #ffffff;
+      --border:    #e8e8e8;
+      --border-md: #d0d0d0;
+      --text:      #111111;
+      --muted:     #666666;
+      --hint:      #999999;
+      --accent:    #2563eb;
+      --accent-bg: #eff6ff;
+      --green:     #16a34a;
+      --green-bg:  #f0fdf4;
+      --amber:     #b45309;
+      --amber-bg:  #fffbeb;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Nav ── */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+
+    .logo span { color: var(--accent); }
+
+    .nav-right {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ── Layout ── */
+    .app { display: flex; min-height: calc(100vh - 52px); }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 0;
+      position: sticky;
+      top: 52px;
+      height: calc(100vh - 52px);
+      overflow-y: auto;
+    }
+
+    .sidebar-section { margin-bottom: 24px; }
+
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--hint);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0 16px;
+      margin-bottom: 6px;
+    }
+
+    .class-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 16px;
+      border: none;
+      background: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: left;
+      border-radius: 0;
+      transition: background 0.1s, color 0.1s;
+    }
+
+    .class-btn:hover { background: var(--bg); color: var(--text); }
+    .class-btn.active { background: var(--accent-bg); color: var(--accent); }
+
+    .class-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--border-md);
+      flex-shrink: 0;
+    }
+
+    .class-btn.active .class-dot { background: var(--accent); }
+
+    .subject-list { padding: 4px 0; }
+
+    .subject-btn {
+      display: block;
+      width: 100%;
+      padding: 7px 16px 7px 36px;
+      border: none;
+      background: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.1s, color 0.1s;
+    }
+
+    .subject-btn:hover { background: var(--bg); color: var(--text); }
+    .subject-btn.active { color: var(--accent); font-weight: 500; }
+
+    /* ── Main content ── */
+    .main { flex: 1; padding: 28px 32px; max-width: 900px; }
+
+    /* ── Breadcrumb ── */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--hint);
+      margin-bottom: 20px;
+    }
+
+    .breadcrumb span { color: var(--muted); }
+    .breadcrumb .sep { color: var(--border-md); }
+
+    /* ── Page header ── */
+    .page-header { margin-bottom: 24px; }
+    .page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 4px; }
+    .page-sub { font-size: 13px; color: var(--muted); }
+
+    /* ── Filter tabs ── */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 5px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+
+    .filter-btn:hover { border-color: var(--border-md); color: var(--text); }
+    .filter-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    /* ── Chapter sections ── */
+    .chapter-section { margin-bottom: 32px; }
+
+    .chapter-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chapter-num {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--hint);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      min-width: 32px;
+    }
+
+    .chapter-title { font-size: 15px; font-weight: 500; }
+
+    .chapter-count {
+      font-size: 12px;
+      color: var(--hint);
+      margin-left: auto;
+    }
+
+    /* ── Video cards ── */
+    .video-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .video-card {
+      display: flex;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s;
+      align-items: flex-start;
+    }
+
+    .video-card:hover { border-color: var(--border-md); }
+
+    .thumb-wrap {
+      flex-shrink: 0;
+      width: 120px;
+      height: 68px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg);
+      position: relative;
+    }
+
+    .thumb-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-duration {
+      position: absolute;
+      bottom: 4px; right: 4px;
+      background: rgba(0,0,0,0.72);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .card-body { flex: 1; min-width: 0; }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-channel {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .card-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .tag-revision { background: var(--amber-bg); color: var(--amber); border-color: #fde68a; }
+    .tag-concepts { background: var(--accent-bg); color: var(--accent); border-color: #bfdbfe; }
+    .tag-numericals { background: var(--green-bg); color: var(--green); border-color: #bbf7d0; }
+
+    .card-score {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .score-num {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .score-star { color: #f59e0b; font-size: 13px; }
+
+    /* ── Home screen ── */
+    .home-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .class-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .class-card:hover { border-color: var(--border-md); }
+
+    .class-card-num {
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -1px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .class-card-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .class-card-subjects {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .subject-pill {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--hint);
+      font-size: 14px;
+    }
+
+    /* ── Scrollbar ── */
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  </style>
 </head>
-<body class="font-sans antialiased flex h-screen overflow-hidden">
+<body>
 
-    <!-- Sidebar Navigation -->
-    <aside class="sidebar w-64 flex flex-col justify-between p-6">
-        <div>
-            <div class="flex items-center gap-3 mb-8">
-                <span class="text-2xl font-black tracking-wider text-indigo-500">EduROI</span>
-                <span class="text-xs bg-indigo-950 text-indigo-400 px-2 py-0.5 rounded-full font-semibold border border-indigo-800">v0.1</span>
-            </div>
-            
-            <nav class="space-y-2">
-                <a href="#" class="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-indigo-600 text-white font-medium">
-                    <span>Dashboard</span>
-                </a>
-                <a href="#" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-gray-200 transition">
-                    <span>Saved Lectures</span>
-                </a>
-                <a href="#" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-gray-200 transition">
-                    <span>Analytics</span>
-                </a>
-            </nav>
-        </div>
-        
-        <div class="pt-4 border-t border-gray-800 text-xs text-gray-500">
-            Logged in as Class 12 • PCM+CS
-        </div>
-    </aside>
+<nav>
+  <div class="logo">Lecturely<span>.</span></div>
+  <div class="nav-right">CBSE · Class 10 & 12</div>
+</nav>
 
-    <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col overflow-hidden">
-        <!-- Header / Top Bar -->
-        <header class="h-16 border-b border-gray-800 flex items-center justify-between px-8 bg-[#0b0f19]">
-            <h1 class="text-xl font-bold tracking-tight">Crowdsourced Lecture ROI</h1>
-            <div class="flex items-center gap-4">
-                <input type="text" placeholder="Search topics..." class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-1.5 text-sm focus:outline-none focus:border-indigo-500 w-64 text-gray-200">
-            </div>
-        </header>
+<div class="app">
 
-        <!-- Dynamic Content Section -->
-        <div class="flex-1 overflow-y-auto p-8">
-            <!-- Subject Filters -->
-            <div class="flex gap-3 mb-8" id="filters">
-                <button onclick="filterSubject('all')" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-indigo-600 text-white">All</button>
-                <button onclick="filterSubject('Physics')" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-gray-800 text-gray-400 hover:bg-gray-700">Physics</button>
-                <button onclick="filterSubject('Chemistry')" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-gray-800 text-gray-400 hover:bg-gray-700">Chemistry</button>
-                <button onclick="filterSubject('Mathematics')" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-gray-800 text-gray-400 hover:bg-gray-700">Mathematics</button>
-                <button onclick="filterSubject('Computer Science')" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-gray-800 text-gray-400 hover:bg-gray-700">Computer Science</button>
-            </div>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Class</div>
 
-            <!-- Cards Feed Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="lecture-grid">
-                <!-- Injected via JavaScript -->
-            </div>
-        </div>
-    </main>
+      <button class="class-btn active" onclick="selectClass(10)" id="cls-10">
+        <div class="class-dot"></div> Class 10
+      </button>
+      <div class="subject-list" id="subjects-10">
+        <button class="subject-btn active" onclick="selectSubject(10,'science')">Science</button>
+        <button class="subject-btn" onclick="selectSubject(10,'maths')">Mathematics</button>
+      </div>
 
-    <!-- App Logic & Core Prototype Data -->
-    <script>
-        // Initial hardcoded prototype data state
-        const LECTURE_DATA = [
-            {
-                id: 1,
-                title: "Electrostatics Complete Marathon (One-Shot)",
-                channel: "Physics Wallah",
-                subject: "Physics",
-                duration: "2h 45m",
-                views: "450K",
-                userRating: 4.8,
-                roiScore: 92
-            },
-            {
-                id: 2,
-                title: "Organic Chemistry: Sn1 vs Sn2 Mechanism Deep Dive",
-                channel: "Apni Kaksha",
-                subject: "Chemistry",
-                duration: "45m",
-                views: "120K",
-                userRating: 4.5,
-                roiScore: 88
-            },
-            {
-                id: 3,
-                title: "Matrices & Determinants for Boards & JEE Main",
-                channel: "Vedantu Math",
-                subject: "Mathematics",
-                duration: "1h 30m",
-                views: "210K",
-                userRating: 4.2,
-                roiScore: 79
-            },
-            {
-                id: 4,
-                title: "Recursion & Backtracking in Python Explained Simply",
-                channel: "CodeWithHarry",
-                subject: "Computer Science",
-                duration: "55m",
-                views: "340K",
-                userRating: 4.9,
-                roiScore: 95
-            }
-        ];
+      <button class="class-btn" onclick="selectClass(12)" id="cls-12">
+        <div class="class-dot"></div> Class 12
+      </button>
+      <div class="subject-list" id="subjects-12" style="display:none">
+        <button class="subject-btn" onclick="selectSubject(12,'physics')">Physics</button>
+        <button class="subject-btn" onclick="selectSubject(12,'maths')">Mathematics</button>
+      </div>
+    </div>
+  </aside>
 
-        function renderCards(data) {
-            const grid = document.getElementById('lecture-grid');
-            grid.innerHTML = '';
+  <!-- Main -->
+  <main class="main" id="main"></main>
 
-            data.forEach(lecture => {
-                const card = document.createElement('div');
-                card.className = 'card rounded-xl p-5 flex flex-col justify-between';
-                
-                // Color mapping for tags
-                const tagColors = {
-                    'Physics': 'bg-red-950 text-red-400 border-red-900',
-                    'Chemistry': 'bg-yellow-950 text-yellow-400 border-yellow-900',
-                    'Mathematics': 'bg-blue-950 text-blue-400 border-blue-900',
-                    'Computer Science': 'bg-green-950 text-green-400 border-green-900'
-                };
-                
-                const subjectTagColor = tagColors[lecture.subject] || 'bg-gray-800 text-gray-300';
+</div>
 
-                card.innerHTML = `
-                    <div>
-                        <div class="flex justify-between items-start gap-2 mb-3">
-                            <span class="text-xs px-2.5 py-0.5 rounded-full border ${subjectTagColor} font-medium">
-                                ${lecture.subject}
-                            </span>
-                            <div class="flex flex-col items-end">
-                                <span class="text-xs text-indigo-400 font-semibold tracking-wider">ROI SCORE</span>
-                                <span class="text-xl font-black text-indigo-400">${lecture.roiScore}</span>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-gray-100 leading-snug mb-1 line-clamp-2">${lecture.title}</h3>
-                        <p class="text-xs text-gray-400 font-medium mb-4">${lecture.channel}</p>
+<script>
+/* ─────────────────────────────────────────────
+   DATA
+   Each video has:
+   - title, channel, videoId (YouTube), duration
+   - tags: array of 'revision' | 'concepts' | 'numericals'
+   - score: out of 10 (AI + engagement composite)
+   - class, subject, chapter (number)
+───────────────────────────────────────────── */
+const DATA = [
+ 
+  { class:10, subject:'science', chapter:1, chapterTitle:'Chemical reactions and equations',
+    title:'Chemical Reactions and Equations in 25 Minutes🔥| Class 10th | Rapid Revision |Prashant Kirad', channel:'Exphub 9th &10th', videoId:'TfXOwxXprtE', duration:'25:45',
+    tags:["revision"], score:8.0 },
+  { class:10, subject:'science', chapter:1, chapterTitle:'Chemical reactions and equations',
+    title:'Chemical Reactions and Equations🔥| CLASS 10 Science | Complete Chapter | Prashant Kirad', channel:'Exphub 9th &10th', videoId:'gQ-X9wV8TXQ', duration:'1:36:25',
+    tags:["concepts"], score:7.5 },
+  { class:10, subject:'science', chapter:1, chapterTitle:'Chemical reactions and equations',
+    title:'Chemical Reactions & Equations Class 10 | Complete Chapter in ONE SHOT | NCERT Covered |Alakh Pandey', channel:'Alakh Pandey - Class 9th & 10th', videoId:'s0CttpllLxM', duration:'1:49:32',
+    tags:["revision", "concepts"], score:8.0 },
+  { class:10, subject:'science', chapter:1, chapterTitle:'Chemical reactions and equations',
+    title:'Chemical Reactions and Equations Class 10 (Chapter 1): Full Chapter Line by Line Explanation', channel:'CBSE Guidance', videoId:'B55_UADPl40', duration:'1:15:56',
+    tags:["concepts"], score:7.5 },
+  { class:10, subject:'science', chapter:2, chapterTitle:'Acids, bases and salts',
+    title:'Acids, Bases and Salts in 20 Minutes🔥| Class 10th | Rapid Revision | Prashant Kirad', channel:'Exphub 9th &10th', videoId:'7k2rs5yGOFM', duration:'20:54',
+    tags:["revision"], score:8.0 },
+  { class:10, subject:'science', chapter:2, chapterTitle:'Acids, bases and salts',
+    title:'ACIDS, BASES AND SALTS in 1 Shot FULL CHAPTER  IN ANIMATION ||| NCERT SCIENCE Class 10th Chapter 2', channel:'Grade booster', videoId:'zv1-ZuLSskQ', duration:'15:25',
+    tags:["concepts"], score:7.0 },
+  { class:10, subject:'science', chapter:2, chapterTitle:'Acids, bases and salts',
+    title:'Acids Bases and Salts 🔥| CLASS 10 Science | Complete Chapter | NCERT Covered | Prashant Kirad', channel:'Exphub 9th &10th', videoId:'qKl4mieovu0', duration:'1:28:22',
+    tags:["concepts"], score:8.0 },
+  { class:10, subject:'science', chapter:2, chapterTitle:'Acids, bases and salts',
+    title:'Class 10 CBSE Chemistry - Acids, bases, and salts - In 30 minutes | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'_UU6W4oPo44', duration:'27:51',
+    tags:["concepts"], score:7.5 },
+  { class:10, subject:'science', chapter:3, chapterTitle:'Metals and non-metals',
+    title:'Class 10 CBSE Chemistry - Metals and Non-Metals | Concept Revision | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'BuvNbd2PRSI', duration:'38:06',
+    tags:["revision", "concepts"], score:7.5 },
+  { class:10, subject:'science', chapter:3, chapterTitle:'Metals and non-metals',
+    title:'Metals and Non Metals 🔥| CLASS 10 Science | NCERT Covered| Prashant Kirad', channel:'Exphub 9th &10th', videoId:'YV1BFWi-AWY', duration:'1:44:15',
+    tags:["concepts"], score:7.5 },
+  { class:10, subject:'science', chapter:3, chapterTitle:'Metals and non-metals',
+    title:'Metals and Non Metals in 25 Minutes🔥| Class 10th | Rapid Revision | Prashant Kirad', channel:'Exphub 9th &10th', videoId:'NsbZY_b0D8k', duration:'27:16',
+    tags:["revision"], score:8.0 },
+  { class:10, subject:'science', chapter:3, chapterTitle:'Metals and non-metals',
+    title:'Metals and Non Metals Class 10 Full Chapter (Animation) | Class 10 Science Chapter 3 | CBSE | NCERT', channel:'Grade booster', videoId:'V67eJZ5YFsQ', duration:'8:42',
+    tags:["concepts"], score:6.0 },
+  { class:10, subject:'science', chapter:4, chapterTitle:'Carbon and its compounds',
+    title:'Carbon and it\'s Compounds🔥| Class 10th Science| NCERT covered| Prashant Kirad', channel:'Exphub 9th &10th', videoId:'7pGHWkSRFU4', duration:'1:59:19',
+    tags:["concepts"], score:8.0 },
+  { class:10, subject:'science', chapter:4, chapterTitle:'Carbon and its compounds',
+    title:'Class 10 CBSE Chemistry | Carbon And It\'s Compounds ഇത് കാണാതെ പോകരുത് | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'5iziiyChtr8', duration:'32:31',
+    tags:["concepts"], score:7.5 },
+  { class:10, subject:'science', chapter:4, chapterTitle:'Carbon and its compounds',
+    title:'Carbon and its Compounds in 30 Minutes🔥| Class 10th | Rapid Revision | Prashant Kirad', channel:'Exphub 9th &10th', videoId:'Ff0t3zTzgR8', duration:'30:06',
+    tags:["revision"], score:8.0 },
+  { class:10, subject:'science', chapter:4, chapterTitle:'Carbon and its compounds',
+    title:'Carbon and it\'s Compounds - Class 10th Science 🔥|  One Shot | Prashant Kirad', channel:'Exphub 9th &10th', videoId:'mb3csoFqLGs', duration:'2:20:52',
+    tags:["revision"], score:7.5 },
+  { class:10, subject:'science', chapter:6, chapterTitle:'Life processes',
+    title:'Life Processes in 20 Minutes🔥| Class 10th | Rapid Revision | Prashant Kirad', channel:'Exphub 9th &10th', videoId:'5YOf-Rm4B7I', duration:'22:06',
+    tags:["revision"], score:8.0 },
+  { class:10, subject:'science', chapter:6, chapterTitle:'Life processes',
+    title:'Life Processes Complete Chapter🔥| CLASS 10 Science | NCERT Covered| Prashant Kirad', channel:'Exphub 9th &10th', videoId:'2anxgj0TUgQ', duration:'1:55:00',
+    tags:["concepts"], score:7.5 },
+  { class:10, subject:'science', chapter:6, chapterTitle:'Life processes',
+    title:'Life processes Full chapter | class 10 Animated video | 10th BIOLOGY | ncert #science | Chapter 7', channel:'Grade booster', videoId:'JzihOwFW3gI', duration:'21:25',
+    tags:["concepts"], score:7.5 },
+  { class:10, subject:'science', chapter:8, chapterTitle:'How do organisms reproduce',
+    title:'How Do Organisms Reproduce in 25 Minutes🔥| Class 10th | Rapid Revision | Prashant Kirad', channel:'Exphub 9th &10th', videoId:'n4LLUcXOYgc', duration:'25:56',
+    tags:["revision"], score:8.0 },
+  { class:10, subject:'science', chapter:8, chapterTitle:'How do organisms reproduce',
+    title:'How Do Organisms Reproduce 🔥| Class 10th Science| NCERT covered| Prashant Kirad', channel:'Exphub 9th &10th', videoId:'RxXsUm8pwaA', duration:'1:56:35',
+    tags:["concepts"], score:7.5 },
+  { class:10, subject:'science', chapter:8, chapterTitle:'How do organisms reproduce',
+    title:'Class 10 CBSE Biology -How Do Organisms Reproduce? -In 30 Minutes | Concept Revision | Xylem 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'fgx-6okpU_4', duration:'30:56',
+    tags:["revision", "concepts"], score:7.0 },
+  { class:10, subject:'science', chapter:8, chapterTitle:'How do organisms reproduce',
+    title:'How Do Organisms Reproduce ONE SHOT || Full Chapter Line by Line || Class 10th Science || Chapter 8', channel:'Physics Wallah Foundation', videoId:'Sqz_U1oNPIY', duration:'4:32:52',
+    tags:["revision", "concepts"], score:8.0 },
+  { class:10, subject:'science', chapter:10, chapterTitle:'Light — reflection and refraction',
+    title:'Light - Reflection & Refraction 🔥| CLASS 10 Science | Complete Chapter | Prashant Kirad', channel:'Exphub 9th &10th', videoId:'8Rwv2hvdZFo', duration:'1:58:41',
+    tags:["concepts"], score:7.5 },
+  { class:10, subject:'science', chapter:10, chapterTitle:'Light — reflection and refraction',
+    title:'Class 10 CBSE Physics - Concept Revision - Light ,Reflection & Refraction | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'LqJ9OjCZLs0', duration:'38:48',
+    tags:["revision", "concepts"], score:8.0 },
+  { class:10, subject:'science', chapter:10, chapterTitle:'Light — reflection and refraction',
+    title:'Light in 25 Minutes🔥| Class 10th | Rapid Revision | Prashant Kirad', channel:'Exphub 9th &10th', videoId:'IfWAhHZl1FY', duration:'27:13',
+    tags:["revision"], score:8.0 },
+  { class:10, subject:'science', chapter:10, chapterTitle:'Light — reflection and refraction',
+    title:'Light - Reflection & Refraction FULL CHAPTER in Animation |  NCERT Science | CBSE Class 10 Chapter 1', channel:'Grade booster', videoId:'--tPQ4iui1c', duration:'24:38',
+    tags:["concepts"], score:7.5 },
+  { class:10, subject:'science', chapter:11, chapterTitle:'Human eye and colourful world',
+    title:'Human Eye and the Colourful World 🔥| CLASS 10 Science | NCERT Covered| Prashant Kirad', channel:'Exphub 9th &10th', videoId:'VWNxgkOr55Y', duration:'1:21:32',
+    tags:["concepts"], score:8.0 },
+  { class:10, subject:'science', chapter:11, chapterTitle:'Human eye and colourful world',
+    title:'Human Eye and the Colourful World in 20 Minutes🔥| Class 10th | Rapid Revision | Prashant Kirad', channel:'Exphub 9th &10th', videoId:'ntvqlm2ZXqk', duration:'21:47',
+    tags:["revision"], score:8.0 },
+  { class:10, subject:'science', chapter:11, chapterTitle:'Human eye and colourful world',
+    title:'Human Eye and the Colourful World Class 10 | Complete CHAPTER One Shot | NCERT Covered |Alakh Pandey', channel:'Alakh Pandey - Class 9th & 10th', videoId:'G7zDZwrP6O4', duration:'1:46:43',
+    tags:["revision", "concepts"], score:8.0 },
+  { class:10, subject:'science', chapter:11, chapterTitle:'Human eye and colourful world',
+    title:'Human Eye and Colourful World  Full chapter  (Animation) | Class 10 Science Chapter 11 | CBSE', channel:'Grade booster', videoId:'A_SRDAZregE', duration:'16:33',
+    tags:["concepts"], score:7.0 },
+  { class:10, subject:'science', chapter:12, chapterTitle:'Electricity',
+    title:'Electricity 🔥| CLASS 10 Science | NCERT Covered| Prashant Kirad', channel:'Exphub 9th &10th', videoId:'J3DvsZfYEfs', duration:'2:22:46',
+    tags:["concepts"], score:7.0 },
+  { class:10, subject:'science', chapter:12, chapterTitle:'Electricity',
+    title:'Electricity Class 10 || Complete CHAPTER IN ONE SHOT || NCERT Covered || Alakh Pandey', channel:'Alakh Pandey - Class 9th & 10th', videoId:'EJcnBv691cY', duration:'2:47:24',
+    tags:["revision", "concepts"], score:7.5 },
+  { class:10, subject:'science', chapter:12, chapterTitle:'Electricity',
+    title:'Electricity Full Chapter Class 10 Physics | CBSE Class 10 Physics 2022-23', channel:'Magnet Brains', videoId:'hct4zUuA5JI', duration:'10:06:59',
+    tags:["concepts"], score:8.0 },
+  { class:10, subject:'science', chapter:12, chapterTitle:'Electricity',
+    title:'Electricity in 20 Minutes🔥| Class 10th | Rapid Revision | Prashant Kirad', channel:'Exphub 9th &10th', videoId:'UI8nM-dSfh4', duration:'20:42',
+    tags:["revision"], score:8.0 },
+  { class:10, subject:'science', chapter:13, chapterTitle:'Magnetic effects of electric current',
+    title:'Class 10 CBSE Physics - Magnetic Effect of Electric Current | Concept Revision | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'Wgv3d5Man8U', duration:'25:24',
+    tags:["revision", "concepts"], score:8.5 },
+  { class:10, subject:'science', chapter:13, chapterTitle:'Magnetic effects of electric current',
+    title:'Magnetic Effects Of Electric Current Class 10 || Complete CHAPTER IN ONE SHOT || NCERT Covered', channel:'Alakh Pandey - Class 9th & 10th', videoId:'lYGBsKJ0LYs', duration:'1:58:20',
+    tags:["revision", "concepts"], score:8.0 },
+  { class:10, subject:'science', chapter:13, chapterTitle:'Magnetic effects of electric current',
+    title:'Magnetic Effects of Electric Current 🔥| Class 10th Science | NCERT covered| Prashant Kirad', channel:'Exphub 9th &10th', videoId:'5YMxdILh5II', duration:'1:28:53',
+    tags:["concepts"], score:8.0 },
+  { class:10, subject:'science', chapter:13, chapterTitle:'Magnetic effects of electric current',
+    title:'Magnetic Effects of Electric Current in 20 Minutes🔥| Class 10th | Rapid Revision | Prashant Kirad', channel:'Exphub 9th &10th', videoId:'D5rouymJ_UA', duration:'21:58',
+    tags:["revision"], score:8.0 },
+  { class:10, subject:'maths', chapter:2, chapterTitle:'Polynomials',
+    title:'Class 10 CBSE Maths - Polynomials In 20 Minutes | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'aaAYWS-zw-s', duration:'22:45',
+    tags:["concepts"], score:7.5 },
+  { class:10, subject:'maths', chapter:2, chapterTitle:'Polynomials',
+    title:'Class 10 CBSE Maths | Polynomials : Full Chapter Revision | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'QdP6DVlZo-0', duration:'2:20:41',
+    tags:["revision", "concepts"], score:7.5 },
+  { class:10, subject:'maths', chapter:2, chapterTitle:'Polynomials',
+    title:'Class 10 CBSE Maths | Polynomials | Full chapter Revision | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'u6ff79xPpM8', duration:'1:27:46',
+    tags:["revision", "concepts"], score:7.0 },
+  { class:10, subject:'maths', chapter:2, chapterTitle:'Polynomials',
+    title:'Class 10 CBSE Maths | Polynomials - Phase 2 Exam -  Full Chapter Revision | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'CGyfGChEnmY', duration:'1:12:51',
+    tags:["revision", "concepts"], score:6.5 },
+  { class:10, subject:'maths', chapter:3, chapterTitle:'Pair of linear equations in two variables',
+    title:'CBSE 10 Maths | Pair Of Linear Equations In Two Variables | Oneshot | Exam Winner', channel:'Exam Winner: CBSE Class 10', videoId:'S7xQUhFJJcM', duration:'1:35:05',
+    tags:["revision"], score:7.0 },
+  { class:10, subject:'maths', chapter:3, chapterTitle:'Pair of linear equations in two variables',
+    title:'Class 10 CBSE Maths - Linear Equations in Two Variables - In 30 Minutes | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'0DyqoW1cSZI', duration:'30:14',
+    tags:["concepts"], score:7.5 },
+  { class:10, subject:'maths', chapter:3, chapterTitle:'Pair of linear equations in two variables',
+    title:'Linear Equations in Two Variables Concept in 10 Minutes | CBSE Class 10 Math Jhatpat Gyaan', channel:'Vedantu CBSE 9th', videoId:'XP0XeqlQeWw', duration:'10:31',
+    tags:["concepts"], score:7.5 },
+  { class:10, subject:'maths', chapter:3, chapterTitle:'Pair of linear equations in two variables',
+    title:'CLASS 10 CBSE MATHS | Linear Equation In Two Variables / One Shot Revision | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'nnB_1hDbt74', duration:'3:22:01',
+    tags:["revision"], score:6.0 },
+  { class:10, subject:'maths', chapter:4, chapterTitle:'Quadratic equations',
+    title:'Class 10 CBSE - Concept of Quadratic Equations in 20 Min | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'_Xwyd351Qmc', duration:'23:30',
+    tags:["concepts"], score:8.0 },
+  { class:10, subject:'maths', chapter:4, chapterTitle:'Quadratic equations',
+    title:'Quadratic Equations ONE SHOT 🔥 | Class 10 Maths Chapter 4 | Ritik Mishra', channel:'Ritik Mishra - 9th & 10th', videoId:'hayFtYnAB-Q', duration:'3:17:24',
+    tags:["revision"], score:7.5 },
+  { class:10, subject:'maths', chapter:4, chapterTitle:'Quadratic equations',
+    title:'Class 10 CBSE Maths - Chapter 4 | Quadratic Equations - Full Chapter Revision | Xylem 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'IlRUWMLAtvQ', duration:'1:21:50',
+    tags:["revision", "concepts"], score:7.5 },
+  { class:10, subject:'maths', chapter:4, chapterTitle:'Quadratic equations',
+    title:'Class 10th Quadratic Equations One Shot 🔥 | Class 10 Maths Chapter 4 | Shobhit Nirwan', channel:'Maths By Shobhit Nirwan', videoId:'t8fUmrKnvEM', duration:'3:26:32',
+    tags:["revision"], score:7.5 },
+  { class:10, subject:'maths', chapter:5, chapterTitle:'Arithmetic progressions',
+    title:'Arithmetic Progressions ONE SHOT 🔥 | Class 10 Maths Chapter 5 | Ritik Mishra', channel:'Ritik Mishra - 9th & 10th', videoId:'vsGPaLIAW10', duration:'4:36:38',
+    tags:["revision"], score:7.5 },
+  { class:10, subject:'maths', chapter:5, chapterTitle:'Arithmetic progressions',
+    title:'CLASS 10 CBSE MATHS | Arithmetic Progression : Part 1 | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'roKftnvFckk', duration:'1:07:01',
+    tags:["concepts"], score:6.5 },
+  { class:10, subject:'maths', chapter:5, chapterTitle:'Arithmetic progressions',
+    title:'Cbse 10 Maths | Chapter 5 | Arithmetic Progression | Oneshot | Exam Winner', channel:'Exam Winner: CBSE Class 10', videoId:'lB_fGdgbE_M', duration:'1:38:21',
+    tags:["revision"], score:7.0 },
+  { class:10, subject:'maths', chapter:5, chapterTitle:'Arithmetic progressions',
+    title:'Class 10 CBSE Maths | Arithmetic Progression | One Short Revision | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'Ti5jDnjSjpU', duration:'1:23:25',
+    tags:["revision"], score:7.0 },
+  { class:10, subject:'maths', chapter:6, chapterTitle:'Triangles',
+    title:'Class 10 CBSE Maths - Triangles | Full Chapter Revision | Xylem 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'vvJNmUtKWiY', duration:'1:12:26',
+    tags:["revision", "concepts"], score:7.0 },
+  { class:10, subject:'maths', chapter:6, chapterTitle:'Triangles',
+    title:'Class 10 CBSE Maths | Triangles | Full Chapter Revision | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'8vekCX1sU8c', duration:'2:07:00',
+    tags:["revision", "concepts"], score:7.0 },
+  { class:10, subject:'maths', chapter:6, chapterTitle:'Triangles',
+    title:'Class 10 CBSE Maths - Chapter 6 | Triangles - Part 1 | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'dPbO1ZszMbU', duration:'1:17:23',
+    tags:["concepts"], score:7.5 },
+  { class:10, subject:'maths', chapter:6, chapterTitle:'Triangles',
+    title:'Class 10th Triangles One Shot 🔥 | Class 10 Maths Chapter 6 | Shobhit Nirwan', channel:'Maths By Shobhit Nirwan', videoId:'GY_u1srfGnU', duration:'3:53:57',
+    tags:["revision"], score:7.5 },
+  { class:10, subject:'maths', chapter:8, chapterTitle:'Introduction to trigonometry',
+    title:'CBSE 10 Maths | Introduction To Trigonometry | Oneshot | Exam Winner', channel:'Exam Winner: CBSE Class 10', videoId:'rHAQES1JmXM', duration:'1:19:29',
+    tags:["revision", "concepts"], score:6.5 },
+  { class:10, subject:'maths', chapter:8, chapterTitle:'Introduction to trigonometry',
+    title:'Class 10th Trigonometry One Shot 🔥 | Class 10 Maths Chapter 8 | Shobhit Nirwan', channel:'Maths By Shobhit Nirwan', videoId:'sRZbjNtOflY', duration:'4:39:15',
+    tags:["revision"], score:7.5 },
+  { class:10, subject:'maths', chapter:10, chapterTitle:'Circles',
+    title:'CBSE 10 Maths  | Circles | Full Chapter | Exam Winner', channel:'Exam Winner: CBSE Class 10', videoId:'27oUBRKLFrg', duration:'57:59',
+    tags:["concepts"], score:7.0 },
+  { class:10, subject:'maths', chapter:10, chapterTitle:'Circles',
+    title:'Class 10th Circles One Shot 🔥 | Class 10 Maths Chapter 10 | Shobhit Nirwan', channel:'Maths By Shobhit Nirwan', videoId:'wYshjXUHgLA', duration:'3:13:49',
+    tags:["revision"], score:7.5 },
+  { class:10, subject:'maths', chapter:10, chapterTitle:'Circles',
+    title:'Circles One Shot 🔥 | Class 10 Maths Chapter 10 | Ritik Mishra', channel:'Ritik Mishra - 9th & 10th', videoId:'dazX40Ct7J0', duration:'3:41:26',
+    tags:["revision"], score:7.0 },
+  { class:10, subject:'maths', chapter:10, chapterTitle:'Circles',
+    title:'Class 10 CBSE Maths | Circles | Full Chapter Revision | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'2L7UWxBPawc', duration:'2:49:40',
+    tags:["revision", "concepts"], score:6.5 },
+  { class:10, subject:'maths', chapter:12, chapterTitle:'Areas related to circles',
+    title:'Areas Related to Circles  | Important Questions Class 10 | CBSE Board Exam 2020', channel:'LearnoHub - Class 11, 12', videoId:'k1M_1LkUJ94', duration:'27:30',
+    tags:["numericals"], score:6.0 },
+  { class:10, subject:'maths', chapter:12, chapterTitle:'Areas related to circles',
+    title:'Class 10 CBSE Concept Revision: Maths | Areas Related to Circles - In 20 minutes  | XylemClass10CBSE', channel:'Xylem Class 10 CBSE', videoId:'xI5oNLsEwc4', duration:'6:47',
+    tags:["revision", "concepts"], score:6.0 },
+  { class:10, subject:'maths', chapter:13, chapterTitle:'Surface areas and volumes',
+    title:'SORRY 🙏- Surface Areas & Volumes (AGAIN)', channel:'Maths By Shobhit Nirwan', videoId:'-SauzNMJtHw', duration:'1:50:01',
+    tags:["concepts"], score:8.5 },
+  { class:10, subject:'maths', chapter:13, chapterTitle:'Surface areas and volumes',
+    title:'Class 10 CBSE Maths: Surface Areas and Volumes | Full Chapter Revision | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'9R1aj0aJCXg', duration:'3:07:59',
+    tags:["revision", "concepts"], score:6.5 },
+  { class:10, subject:'maths', chapter:13, chapterTitle:'Surface areas and volumes',
+    title:'Class 10 CBSE Maths - Surface Areas And Volumes | Concept Revision | Xylem Class 10 CBSE', channel:'Xylem Class 10 CBSE', videoId:'aDjGXDwPLdY', duration:'17:30',
+    tags:["revision", "concepts"], score:6.5 },
+  { class:10, subject:'maths', chapter:13, chapterTitle:'Surface areas and volumes',
+    title:'CBSE Class10 Maths  | Suface Area And Volume | Full Chapter | Exam Winner', channel:'Exam Winner: CBSE Class 10', videoId:'K9E3TWy4icI', duration:'1:23:26',
+    tags:["concepts"], score:7.0 },
+  { class:12, subject:'physics', chapter:1, chapterTitle:'Electric charges and fields',
+    title:'Electric Charges and Fields Class 12 One Shot 🔥| NCERT + Derivations + PYQs | Physics Chapter 1', channel:'NCERT Wallah', videoId:'vvOxKA9dups', duration:'2:38:31',
+    tags:["revision", "numericals"], score:8.0 },
+  { class:12, subject:'physics', chapter:1, chapterTitle:'Electric charges and fields',
+    title:'Class 12 CBSE Physics | Chapter 1: Electric Charges and Fields | One Shot Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'Lk6m2qsUYd0', duration:'3:22:06',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'physics', chapter:1, chapterTitle:'Electric charges and fields',
+    title:'Class 12th Physics | Electric Charges and Fields Super one shot with Competency Based by Ashu Sir', channel:'Ashu Ghai 11th & 12th', videoId:'RJF5LrP8eSw', duration:'3:05:04',
+    tags:["revision"], score:7.0 },
+  { class:12, subject:'physics', chapter:1, chapterTitle:'Electric charges and fields',
+    title:'Class 12 CBSE Physics | Chapter 1: Electric Charges And Fields | One Shot Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'ZRKW3VyTBtE', duration:'3:21:35',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'physics', chapter:2, chapterTitle:'Electrostatic potential and capacitance',
+    title:'Class 12 CBSE Physics: Electrostatics Potential and Capacitance | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'4dNA3_ot6R4', duration:'3:07:45',
+    tags:["concepts"], score:6.5 },
+  { class:12, subject:'physics', chapter:2, chapterTitle:'Electrostatic potential and capacitance',
+    title:'Class 12 CBSE Physics | Electrostatic Potential And Capacitance - One Shot Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'8wizGupVTaE', duration:'4:11:46',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'physics', chapter:2, chapterTitle:'Electrostatic potential and capacitance',
+    title:'Electrostatic Potential And Capacitance Class 12 One Shot🔥| NCERT + PYQs | Physics Chapter 2', channel:'NCERT Wallah', videoId:'nNhivhwHSRo', duration:'2:37:01',
+    tags:["revision", "numericals"], score:8.0 },
+  { class:12, subject:'physics', chapter:2, chapterTitle:'Electrostatic potential and capacitance',
+    title:'Class 12th Physics | Electrostatic Potential & Capacitance ⚡ Super One Shot | By Ashu Sir', channel:'Ashu Ghai 11th & 12th', videoId:'9Hf-v8-WTtY', duration:'2:57:43',
+    tags:["revision"], score:7.0 },
+  { class:12, subject:'physics', chapter:3, chapterTitle:'Current electricity',
+    title:'Current Electricity Class 12 One Shot🔥 | NCERT + Derivations + PYQs | Physics Chapter 3', channel:'NCERT Wallah', videoId:'MBkJmR2qii0', duration:'2:34:50',
+    tags:["revision", "numericals"], score:7.5 },
+  { class:12, subject:'physics', chapter:3, chapterTitle:'Current electricity',
+    title:'CLASS 12 CBSE PHYSICS | CURRENT ELECTRICITY | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'JLiQQK-B9_8', duration:'2:05:44',
+    tags:["concepts"], score:6.0 },
+  { class:12, subject:'physics', chapter:3, chapterTitle:'Current electricity',
+    title:'Class 12th Physics | Current Electricity | Super One Shot with Ashu Sir', channel:'Ashu Ghai 11th & 12th', videoId:'24YuubvxVLY', duration:'2:57:04',
+    tags:["revision"], score:7.0 },
+  { class:12, subject:'physics', chapter:3, chapterTitle:'Current electricity',
+    title:'CLASS 12 CBSE - Physics - Current Electricity | XYLEM CBSE 11 & 12', channel:'Xylem Class 12 CBSE ', videoId:'NP_H0uBlQjI', duration:'1:56:58',
+    tags:["concepts"], score:7.5 },
+  { class:12, subject:'physics', chapter:4, chapterTitle:'Moving charges and magnetism',
+    title:'Moving Charges And Magnetism Class 12 One Shot🔥 | NCERT + Derivations + PYQs | Physics Chapter 4', channel:'NCERT Wallah', videoId:'xWMT4Ue0cgU', duration:'2:35:58',
+    tags:["revision", "numericals"], score:7.5 },
+  { class:12, subject:'physics', chapter:4, chapterTitle:'Moving charges and magnetism',
+    title:'Class 12 CBSE Physics | Chapter 4 - Moving Charges And Magnetism - One Shot Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'WfVvM47s5YY', duration:'3:13:11',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'physics', chapter:4, chapterTitle:'Moving charges and magnetism',
+    title:'Class 12 CBSE Physics | Moving Charges And Magnetism - One Shot Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'xHGIgpeYpnY', duration:'4:30:20',
+    tags:["revision"], score:7.0 },
+  { class:12, subject:'physics', chapter:4, chapterTitle:'Moving charges and magnetism',
+    title:'Class 12 CBSE - Physics - Moving Charges and Magnetism  - Part 1 | Xylem CBSE 11 & 12', channel:'Xylem Class 12 CBSE ', videoId:'walrRw5-OOI', duration:'1:28:01',
+    tags:["concepts"], score:6.5 },
+  { class:12, subject:'physics', chapter:6, chapterTitle:'Electromagnetic induction',
+    title:'ELECTROMAGNETIC INDUCTION One Shot with Experiment 2024-25 | Class 12th Physics NCERT with Ashu Sir', channel:'Science and Fun Education ', videoId:'KuvRoOi89HQ', duration:'1:27:36',
+    tags:["revision"], score:7.5 },
+  { class:12, subject:'physics', chapter:6, chapterTitle:'Electromagnetic induction',
+    title:'Electromagnetic Induction Class 12 One Shot🔥 | NCERT + Derivations + PYQs | Physics Chapter 6', channel:'NCERT Wallah', videoId:'9OWhVAKzoig', duration:'2:15:51',
+    tags:["revision", "numericals"], score:7.5 },
+  { class:12, subject:'physics', chapter:6, chapterTitle:'Electromagnetic induction',
+    title:'CLASS 12 CBSE - Physics - Electromagnetic Induction | XYLEM CBSE 11 & 12', channel:'Xylem Class 12 CBSE ', videoId:'tz7L85hwivc', duration:'1:13:20',
+    tags:["concepts"], score:7.5 },
+  { class:12, subject:'physics', chapter:6, chapterTitle:'Electromagnetic induction',
+    title:'Class 12 CBSE Physics | Chapter 6 - Electromagnetic Induction - One Shot Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'fHMd95bURB4', duration:'2:34:06',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'physics', chapter:7, chapterTitle:'Alternating current',
+    title:'Class 12 CBSE Physics: Alternating Current | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'PNvoZXrPL0o', duration:'2:50:46',
+    tags:["concepts"], score:7.0 },
+  { class:12, subject:'physics', chapter:7, chapterTitle:'Alternating current',
+    title:'Alternating Current Class 12 Physics Chapter 7 One Shot | New NCERT 2026-27 - CBSE JEE NEET', channel:'LearnoHub - Class 11, 12', videoId:'N-C0b3cZiv0', duration:'2:13:56',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'physics', chapter:7, chapterTitle:'Alternating current',
+    title:'Introduction|Alternating Current|Concepts|NCERT|CBSE|Physics 12|Tamil|Muruga MP#murugamp#tamil', channel:'Open Your Mind With Muruga MP', videoId:'5qTrmHQWg2w', duration:'19:57',
+    tags:["concepts"], score:6.0 },
+  { class:12, subject:'physics', chapter:7, chapterTitle:'Alternating current',
+    title:'Class 12 CBSE Physics | Chapter 7 - Alternating Current - One Shot Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'JVg7pto1u1M', duration:'2:48:10',
+    tags:["revision"], score:6.0 },
+  { class:12, subject:'physics', chapter:9, chapterTitle:'Ray optics and optical instruments',
+    title:'Ray Optics and Optical Instruments in ONE SHOT | Class 12 Physics Chapter 9 | NCERT + CUET', channel:'Rakshak Sir Science', videoId:'n6ciKPywK5A', duration:'4:22:01',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'physics', chapter:9, chapterTitle:'Ray optics and optical instruments',
+    title:'Class 12 CBSE Physics | Ray Optics And Optical Instruments - Full Chapter Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'O5sZGgZLyEg', duration:'2:43:30',
+    tags:["revision", "concepts"], score:6.0 },
+  { class:12, subject:'physics', chapter:9, chapterTitle:'Ray optics and optical instruments',
+    title:'Ray Optics And Optical Instruments Class 12 One Shot 🔥 | NCERT Revision | Physics Chapter 7', channel:'NCERT Wallah', videoId:'V3JXWwBXv-4', duration:'4:50:09',
+    tags:["revision"], score:7.5 },
+  { class:12, subject:'physics', chapter:9, chapterTitle:'Ray optics and optical instruments',
+    title:'Ray Optics And Optical Instruments Class 12 One Shot 🔥 | NCERT + Derivations | Physics Chapter 9', channel:'NCERT Wallah', videoId:'aWZrNhD2S3k', duration:'3:11:48',
+    tags:["revision"], score:8.0 },
+  { class:12, subject:'physics', chapter:12, chapterTitle:'Atoms',
+    title:'Class 12 CBSE Physics Atoms | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'MjlUBPHZyGI', duration:'1:33:31',
+    tags:["concepts"], score:7.5 },
+  { class:12, subject:'physics', chapter:12, chapterTitle:'Atoms',
+    title:'Atoms and Nuclei Class 12 Physics One Shot 🔥 | NCERT + Numericals | Chapters 12 and 13', channel:'NCERT Wallah', videoId:'gLmA8UP1YPU', duration:'2:15:59',
+    tags:["revision", "numericals"], score:7.5 },
+  { class:12, subject:'physics', chapter:12, chapterTitle:'Atoms',
+    title:'Class 12 CBSE Physics | Atoms , Nuclei - One Shot Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'Z-woskNbR_s', duration:'3:25:36',
+    tags:["revision"], score:7.0 },
+  { class:12, subject:'physics', chapter:12, chapterTitle:'Atoms',
+    title:'Atoms Class 12 Physics Chapter 12 One Shot | New NCERT 2026-27 - CBSE JEET NEET', channel:'LearnoHub - Class 11, 12', videoId:'JyNwdTI4pwM', duration:'1:21:27',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'physics', chapter:13, chapterTitle:'Nuclei',
+    title:'Class 12 CBSE Physics | Nuclei - Full Chapter Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'i8gZ9dn5kuo', duration:'1:50:55',
+    tags:["revision", "concepts"], score:7.0 },
+  { class:12, subject:'physics', chapter:13, chapterTitle:'Nuclei',
+    title:'Class 12 CBSE Physics - Nuclei | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'P7I_0qKndT0', duration:'1:49:46',
+    tags:["concepts"], score:6.5 },
+  { class:12, subject:'physics', chapter:13, chapterTitle:'Nuclei',
+    title:'Nuclei in 29 Mins | Class 12th Physics Chapter 13 Revision | CBSE Board Exam Preparation', channel:'Next Toppers - 12th Science', videoId:'I4Q5TUXVlxs', duration:'33:29',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'physics', chapter:13, chapterTitle:'Nuclei',
+    title:'CBSE Class 12 | Physics | Nuclei One Shot | Important Topics | Learn and Fun | Ashu Sir', channel:'Class 12 PCMB', videoId:'N7vA6To0Rb4', duration:'44:47',
+    tags:["revision"], score:7.5 },
+  { class:12, subject:'maths', chapter:1, chapterTitle:'Relations and functions',
+    title:'Class 12th Maths | Relations and Functions 🧠 Super One Shot | Full Chapter with Ushank Sir', channel:'Science and Fun Education ', videoId:'NYCjVHSSNKM', duration:'2:34:59',
+    tags:["revision", "concepts"], score:7.0 },
+  { class:12, subject:'maths', chapter:1, chapterTitle:'Relations and functions',
+    title:'12th BOARDS RELATIONS & FUNCTIONS + INVERSE TRIGO FUNCTIONS ONE SHOT | CBSE BOARDS MATH |12th MATH', channel:'Neha Agrawal Mathematically Inclined', videoId:'13oos03ImGw', duration:'4:08:57',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'maths', chapter:1, chapterTitle:'Relations and functions',
+    title:'Relation and Function Class 12 One Shot | 12th Grade Maths Chapter-1 Revision | CBSE 2025-26', channel:'Next Toppers - 12th Science', videoId:'_1TTCDetSNE', duration:'3:04:41',
+    tags:["revision"], score:6.0 },
+  { class:12, subject:'maths', chapter:1, chapterTitle:'Relations and functions',
+    title:'Relations and Functions One Shot 2024-25 | Class 12 Maths NCERT Explanation with Ushank Sir', channel:'Science and Fun Education ', videoId:'zyFucmwc2gY', duration:'1:57:52',
+    tags:["revision", "concepts"], score:7.5 },
+  { class:12, subject:'maths', chapter:2, chapterTitle:'Inverse trigonometric functions',
+    title:'Chapter-2|| Inverse Trigonometric Functions Full Concept|| AP Intermediate 2nd Year Maths New Syllab', channel:'Gowri Smart', videoId:'D-ozVKcMTPA', duration:'45:35',
+    tags:["concepts"], score:6.0 },
+  { class:12, subject:'maths', chapter:2, chapterTitle:'Inverse trigonometric functions',
+    title:'Class 12th Maths | Inverse Trigonometric Function 🔥 Super One Shot with Ushank Sir', channel:'Science and Fun Education ', videoId:'JDEod1lmAwg', duration:'2:06:31',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'maths', chapter:2, chapterTitle:'Inverse trigonometric functions',
+    title:'Class 12 CBSE Maths | Inverse Trigonometric Functions - One Shot Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'7r5Ljuh4iyc', duration:'2:23:20',
+    tags:["revision"], score:6.0 },
+  { class:12, subject:'maths', chapter:2, chapterTitle:'Inverse trigonometric functions',
+    title:'Ch 2 ITF One Shot  | Class 12 Maths Ch 2 | NCERT + PYQs | PRE BOARDS Special', channel:'cbseclass videos', videoId:'jsbxq1frNA0', duration:'2:02:21',
+    tags:["revision", "numericals"], score:7.0 },
+  { class:12, subject:'maths', chapter:3, chapterTitle:'Matrices',
+    title:'Plus Two Maths | Matrices Summary | Eduport Plus Two', channel:'Eduport Plus Two ', videoId:'CdQ8vOEizpE', duration:'38:31',
+    tags:["revision"], score:7.0 },
+  { class:12, subject:'maths', chapter:3, chapterTitle:'Matrices',
+    title:'CLASS 12 CBSE MATHEMATICS | MATRICES | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'-52w92L0AG0', duration:'2:10:20',
+    tags:["concepts"], score:6.5 },
+  { class:12, subject:'maths', chapter:3, chapterTitle:'Matrices',
+    title:'Class 12 CBSE Mathematics | Matrices & Determinants - One Shot Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'3ENYIOlpKEM', duration:'3:40:31',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'maths', chapter:3, chapterTitle:'Matrices',
+    title:'MATRICES in ONE SHOT || Full Chapter || Class 12 BOARDS || PW', channel:'12th Hackers', videoId:'2zHpum8F5RA', duration:'1:56:58',
+    tags:["revision", "concepts"], score:7.5 },
+  { class:12, subject:'maths', chapter:4, chapterTitle:'Determinants',
+    title:'Class 12 CBSE | Maths - Determinants - Oneshot Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'DDXb4kD6d_I', duration:'2:02:26',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'maths', chapter:4, chapterTitle:'Determinants',
+    title:'Class - 12 Ex - 4.1 || Determinants Class 12 CBSE NCERT | Green Board #determinantsclass12', channel:'Green Board  Class 11 and 12', videoId:'TjdFSF__ZgY', duration:'31:49',
+    tags:["concepts"], score:6.5 },
+  { class:12, subject:'maths', chapter:4, chapterTitle:'Determinants',
+    title:'Class 12 Determinants One Shot | Class 12th Maths Chapter-4 Revision | CBSE 2026-27', channel:'Next Toppers - 12th Science', videoId:'yh0_kxyBPNk', duration:'1:53:09',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'maths', chapter:4, chapterTitle:'Determinants',
+    title:'Class - 12 Ex - 4.4 Q1 to Q11 || Determinations Class 12 CBSE NCERT | #determinantsclass12', channel:'Green Board  Class 11 and 12', videoId:'oKXN-8ZVH34', duration:'1:18:41',
+    tags:["concepts"], score:6.5 },
+  { class:12, subject:'maths', chapter:5, chapterTitle:'Continuity and differentiability',
+    title:'Continuity & Differentiability One Shot 2024-25 Full NCERT with PYQs | Class 12th Maths Ushank Sir', channel:'Science and Fun Education ', videoId:'cnpv-t2DGiw', duration:'1:30:09',
+    tags:["revision", "numericals"], score:8.0 },
+  { class:12, subject:'maths', chapter:5, chapterTitle:'Continuity and differentiability',
+    title:'Class 12 CBSE Maths | Continuity and Differentiability | Full Chapter Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'fcrNY6kcMP4', duration:'2:54:00',
+    tags:["revision", "concepts"], score:6.0 },
+  { class:12, subject:'maths', chapter:5, chapterTitle:'Continuity and differentiability',
+    title:'Ch 5 Continuity and Differentiability One Shot 🔥 | Class 12 Math Ch 5 | NCERT + PYQs | PRE BOARDS', channel:'cbseclass videos', videoId:'LlbUdnYd0dU', duration:'5:16:55',
+    tags:["revision", "numericals"], score:7.0 },
+  { class:12, subject:'maths', chapter:5, chapterTitle:'Continuity and differentiability',
+    title:'Continuity and Differentiability Class 12 Oneshot | Maths chapter  Introduction || #class12maths', channel:'Green Board  Class 11 and 12', videoId:'AwDZqpBOlPY', duration:'57:07',
+    tags:["revision", "concepts"], score:6.5 },
+  { class:12, subject:'maths', chapter:6, chapterTitle:'Application of derivatives',
+    title:'Application of Derivatives One Shot Maths 2024-25 | Class 12th Maths CBSE Board with Ushank Sir', channel:'Science and Fun Education ', videoId:'fy4m6lZ9YwA', duration:'52:31',
+    tags:["revision"], score:8.0 },
+  { class:12, subject:'maths', chapter:6, chapterTitle:'Application of derivatives',
+    title:'Application of Derivatives Class 12 Maths CBSE 2023 Complete Revision | Shimon Sir | V Master Tamil|', channel:'Vedantu Master Tamil', videoId:'XkNPcGvn93A', duration:'1:19:44',
+    tags:["revision", "concepts"], score:8.0 },
+  { class:12, subject:'maths', chapter:6, chapterTitle:'Application of derivatives',
+    title:'Class 12 CBSE Mathematics | Application Of Derivatives - One Shot Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'xGKlSaC1P28', duration:'3:00:41',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'maths', chapter:6, chapterTitle:'Application of derivatives',
+    title:'Class 12 CBSE Maths | Applications Derivatives | Full Chapter Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'ofS1D6mfBeo', duration:'1:22:01',
+    tags:["revision", "concepts"], score:6.5 },
+  { class:12, subject:'maths', chapter:7, chapterTitle:'Integrals',
+    title:'Class 12 CBSE Maths | Integrals - Full Chapter Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'NKkETWO9V7A', duration:'4:24:46',
+    tags:["revision", "concepts"], score:7.0 },
+  { class:12, subject:'maths', chapter:7, chapterTitle:'Integrals',
+    title:'Integration One Shot Maths 2024-25 Zero to Hero | Class 12th Maths NCERT with Ushank Sir', channel:'Science and Fun Education ', videoId:'yY2oUKVAkdY', duration:'6:05:30',
+    tags:["revision"], score:7.0 },
+  { class:12, subject:'maths', chapter:7, chapterTitle:'Integrals',
+    title:'Ch 7 Integrals  🔥 One Shot | Class 12 Maths Ch 7 | NCERT Concept + Imp Ques | PRE BOARDS Special', channel:'cbseclass videos', videoId:'oDphvqEcMhc', duration:'6:24:54',
+    tags:["revision", "concepts"], score:6.5 },
+  { class:12, subject:'maths', chapter:7, chapterTitle:'Integrals',
+    title:'Integration Class 12 One Shot 🔥| All Concept + NCERT + PYQs | Maths Chapter 7', channel:'NCERT Wallah', videoId:'ghUCzDXaEoU', duration:'3:40:04',
+    tags:["revision", "concepts", "numericals"], score:7.0 },
+  { class:12, subject:'maths', chapter:8, chapterTitle:'Application of integrals',
+    title:'Class 12 CBSE Mathematics | Application Of Integrals - One Shot Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'8uJfkgi2ZZA', duration:'2:55:16',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'maths', chapter:8, chapterTitle:'Application of integrals',
+    title:'Class 12 CBSE Mathematics | Application of Integrals  | One Shot Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'xb6DtepDZrg', duration:'2:13:26',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'maths', chapter:8, chapterTitle:'Application of integrals',
+    title:'Application of Integrals One Shot in 25 Mins | CBSE Class 12th Maths Important Questions 2025', channel:'Next Toppers - 12th Science', videoId:'Hc0yyWZsAPs', duration:'24:56',
+    tags:["revision", "numericals"], score:6.5 },
+  { class:12, subject:'maths', chapter:8, chapterTitle:'Application of integrals',
+    title:'Chapter 8 - Application of Integrals - ONE SHOT - CBSE Class 12th Maths in Tamil - NCERT #gsfamily ', channel:'Gopinath Shanmugam', videoId:'J8N3__saux0', duration:'32:40',
+    tags:["revision"], score:6.5 },
+  { class:12, subject:'maths', chapter:10, chapterTitle:'Vector algebra',
+    title:'VECTOR Super One Shot Maths 2024-25 | Class 12th All Concepts with NCERT by Ushank Sir', channel:'Science and Fun Education ', videoId:'U7nSbEZyYnA', duration:'2:23:06',
+    tags:["revision", "concepts"], score:7.0 },
+  { class:12, subject:'maths', chapter:10, chapterTitle:'Vector algebra',
+    title:'Vector Algebra in One Shot! 🔥 Complete Chapter 10 for Class 12 Maths Boards 2026 Exams', channel:'cbseclass videos', videoId:'BKW1ExS6KN0', duration:'3:45:58',
+    tags:["revision", "concepts"], score:7.0 },
+  { class:12, subject:'maths', chapter:10, chapterTitle:'Vector algebra',
+    title:'Chapter 10 - Exercise 10.1 Introduction - Vector Algebra - CBSE Class 12th Maths in Tamil - GS', channel:'Gopinath Shanmugam', videoId:'hZLuoxYcNGg', duration:'21:06',
+    tags:["concepts", "numericals"], score:6.5 },
+  { class:12, subject:'maths', chapter:10, chapterTitle:'Vector algebra',
+    title:'Ch 10 Vector Algebra 🔥 One Shot | Class 12 Maths Ch 10 | NCERT Concept + Imp Ques | PRE BOARDS', channel:'cbseclass videos', videoId:'eaKI_jVqnhw', duration:'5:17:08',
+    tags:["revision", "concepts"], score:7.0 },
+  { class:12, subject:'maths', chapter:11, chapterTitle:'Three dimensional geometry',
+    title:'Three Dimensional Geometry One Shot 2024-25 | Class 12th Maths 3D Geometry NCERT with Ushank Sir', channel:'Science and Fun Education ', videoId:'sNG2FVZi5d8', duration:'1:40:39',
+    tags:["revision"], score:7.5 },
+  { class:12, subject:'maths', chapter:11, chapterTitle:'Three dimensional geometry',
+    title:'Class 12 CBSE Maths - Three Dimensional Geometry - Full Chapter Revision | Xylem CBSE 11 & 12', channel:'Xylem Class 12 CBSE ', videoId:'99dVTui73bA', duration:'2:15:31',
+    tags:["revision", "concepts"], score:6.5 },
+  { class:12, subject:'maths', chapter:11, chapterTitle:'Three dimensional geometry',
+    title:'Class 12 CBSE Maths | The Three Dimensional Geometry - Full Chapter Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'eEb4k1wBEh0', duration:'2:05:20',
+    tags:["revision", "concepts"], score:6.5 },
+  { class:12, subject:'maths', chapter:11, chapterTitle:'Three dimensional geometry',
+    title:'CLASS 12 CBSE MATHS | THREE DIMENSIONAL GEOMETRY | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'gGYIFWFVnyY', duration:'1:46:51',
+    tags:["concepts"], score:7.0 },
+  { class:12, subject:'maths', chapter:13, chapterTitle:'Probability',
+    title:'Class 12 CBSE Maths | Probability - Full Chapter Revision | Xylem 12 CBSE', channel:'Xylem Class 12 CBSE ', videoId:'S5GQXRgUPYM', duration:'3:11:06',
+    tags:["revision", "concepts"], score:6.0 },
+  { class:12, subject:'maths', chapter:13, chapterTitle:'Probability',
+    title:'Chapter 13 - Exercise 13.1 - Introduction - Probability - CBSE Class 12th Maths in Tamil - GS', channel:'Gopinath Shanmugam', videoId:'3Y4rBGxCL20', duration:'8:05',
+    tags:["concepts", "numericals"], score:6.0 },
+  { class:12, subject:'maths', chapter:13, chapterTitle:'Probability',
+    title:'Probability One Shot Maths 2024-25 | Class 12th Maths NCERT Concept with PYQs By Ushank Sir', channel:'Science and Fun Education ', videoId:'I4WvS7_rk8k', duration:'2:15:01',
+    tags:["revision", "concepts", "numericals"], score:7.0 },
+  { class:12, subject:'maths', chapter:13, chapterTitle:'Probability',
+    title:'Probability Class 12 Maths | NCERT Chapter 13 | CBSE JEE | One Shot |हिंदी में', channel:'LearnoHub - Class 11, 12', videoId:'vO9zVl0fXZA', duration:'1:52:07',
+    tags:["revision"], score:7.5 },
+];
+
+
+/* ─────────────────────────────────────────────
+   STATE
+───────────────────────────────────────────── */
+let state = { class: 10, subject: 'science', filter: 'all' };
+
+/* ─────────────────────────────────────────────
+   HELPERS
+───────────────────────────────────────────── */
+
+/* Get YouTube thumbnail URL from video ID */
+function thumb(videoId) {
+  return `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+}
+
+/* Get YouTube watch URL */
+function ytUrl(videoId) {
+  return `https://www.youtube.com/watch?v=${videoId}`;
+}
+
+/* Tag label and class */
+function tagHTML(tag) {
+  const map = {
+    revision:   ['Quick revision', 'tag-revision'],
+    concepts:   ['Concepts',       'tag-concepts'],
+    numericals: ['Numericals',     'tag-numericals'],
+  };
+  const [label, cls] = map[tag] || [tag, ''];
+  return `<span class="tag ${cls}">${label}</span>`;
+}
+
+/* Star rating display */
+function scoreHTML(score) {
+  return `<span class="score-star">★</span><span class="score-num">${score.toFixed(1)}</span>`;
+}
+
+/* ─────────────────────────────────────────────
+   RENDER
+───────────────────────────────────────────── */
+
+function render() {
+  const main = document.getElementById('main');
+
+  /* Filter videos for current class + subject + tag filter */
+  let videos = DATA.filter(v =>
+    v.class === state.class &&
+    v.subject === state.subject &&
+    (state.filter === 'all' || v.tags.includes(state.filter))
+  );
+
+  /* Group by chapter */
+  const chapters = {};
+  videos.forEach(v => {
+    const key = v.chapter;
+    if (!chapters[key]) chapters[key] = { title: v.chapterTitle, videos: [] };
+    chapters[key].videos.push(v);
+  });
+
+  const subjectLabel = {
+    science: 'Science', maths: 'Mathematics', physics: 'Physics'
+  }[state.subject];
+
+  /* Build HTML */
+  let html = `
+    <div class="breadcrumb">
+      <span>Class ${state.class}</span>
+      <span class="sep">›</span>
+      <span>${subjectLabel}</span>
+    </div>
+
+    <div class="page-header">
+      <div class="page-title">Class ${state.class} ${subjectLabel}</div>
+      <div class="page-sub">CBSE · Curated & rated lectures</div>
+    </div>
+
+    <div class="filter-row">
+      <button class="filter-btn ${state.filter==='all'?'active':''}" onclick="setFilter('all')">All</button>
+      <button class="filter-btn ${state.filter==='revision'?'active':''}" onclick="setFilter('revision')">Quick revision</button>
+      <button class="filter-btn ${state.filter==='concepts'?'active':''}" onclick="setFilter('concepts')">Concepts</button>
+      <button class="filter-btn ${state.filter==='numericals'?'active':''}" onclick="setFilter('numericals')">Numericals</button>
+    </div>
+  `;
+
+  const chapterKeys = Object.keys(chapters).map(Number).sort((a,b)=>a-b);
+
+  if (chapterKeys.length === 0) {
+    html += `<div class="empty">No lectures found for this filter yet.</div>`;
+  } else {
+    chapterKeys.forEach(chNum => {
+      const ch = chapters[chNum];
+      html += `
+        <div class="chapter-section">
+          <div class="chapter-header">
+            <span class="chapter-num">Ch ${chNum}</span>
+            <span class="chapter-title">${ch.title}</span>
+            <span class="chapter-count">${ch.videos.length} lecture${ch.videos.length>1?'s':''}</span>
+          </div>
+          <div class="video-grid">
+            ${ch.videos.map(v => `
+              <a class="video-card" href="${ytUrl(v.videoId)}" target="_blank" rel="noopener">
+                <div class="thumb-wrap">
+                  <img src="${thumb(v.videoId)}" alt="${v.title}" loading="lazy"
+                    onerror="this.src='https://placehold.co/120x68/f3f4f6/9ca3af?text=Video'">
+                  <span class="thumb-duration">${v.duration}</span>
+                </div>
+                <div class="card-body">
+                  <div class="card-title">${v.title}</div>
+                  <div class="card-channel">${v.channel}</div>
+                  <div class="card-tags">
+                    ${v.tags.map(tagHTML).join('')}
+                    <div class="card-score" style="margin-left:auto">
+                      ${scoreHTML(v.score)}
                     </div>
-                    
-                    <div class="pt-3 border-t border-gray-800 flex items-center justify-between text-xs text-gray-400">
-                        <div class="flex gap-3">
-                            <span>⏱️ ${lecture.duration}</span>
-                            <span>👁️ ${lecture.views}</span>
-                        </div>
-                        <div class="font-semibold text-amber-400">⭐ ${lecture.userRating}</div>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-        }
+                  </div>
+                </div>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    });
+  }
 
-        function filterSubject(subject) {
-            // Toggle active visual states on buttons
-            const buttons = document.querySelectorAll('.filter-btn');
-            buttons.forEach(btn => {
-                if(btn.textContent.trim() === subject || (subject === 'all' && btn.textContent.trim() === 'All')) {
-                    btn.className = "filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-indigo-600 text-white";
-                } else {
-                    btn.className = "filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-gray-800 text-gray-400 hover:bg-gray-700";
-                }
-            });
+  main.innerHTML = html;
+}
 
-            // Filter data array
-            if (subject === 'all') {
-                renderCards(LECTURE_DATA);
-            } else {
-                const filtered = LECTURE_DATA.filter(item => item.subject === subject);
-                renderCards(filtered);
-            }
-        }
+/* ─────────────────────────────────────────────
+   NAVIGATION ACTIONS
+───────────────────────────────────────────── */
 
-        // Run initial render on load
-        document.addEventListener('DOMContentLoaded', () => {
-            renderCards(LECTURE_DATA);
-        });
-    </script>
+function selectClass(cls) {
+  state.class = cls;
+  state.filter = 'all';
+
+  /* Update class button styles */
+  document.querySelectorAll('.class-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`cls-${cls}`).classList.add('active');
+
+  /* Show/hide subject lists */
+  document.getElementById('subjects-10').style.display = cls===10 ? 'block' : 'none';
+  document.getElementById('subjects-12').style.display = cls===12 ? 'block' : 'none';
+
+  /* Auto-select first subject */
+  const firstSubject = cls===10 ? 'science' : 'physics';
+  selectSubject(cls, firstSubject);
+}
+
+function selectSubject(cls, subject) {
+  state.class = cls;
+  state.subject = subject;
+  state.filter = 'all';
+
+  /* Update class button if needed */
+  document.querySelectorAll('.class-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`cls-${cls}`).classList.add('active');
+
+  document.getElementById('subjects-10').style.display = cls===10 ? 'block' : 'none';
+  document.getElementById('subjects-12').style.display = cls===12 ? 'block' : 'none';
+
+  /* Update subject button styles */
+  document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+
+  render();
+}
+
+function setFilter(filter) {
+  state.filter = filter;
+  render();
+}
+
+/* ─────────────────────────────────────────────
+   INIT
+───────────────────────────────────────────── */
+render();
+</script>
 </body>
 </html>
